@@ -3,15 +3,16 @@ package core
 type ErrorType string
 
 const (
-	VALIDATION_ERROR ErrorType = "VALIDATION_ERROR"
-	NOT_FOUND_ERROR ErrorType = "NOT_FOUND"
-	UNAUTHORIZED_ERROR ErrorType = "UNAUTHORIZED"
-	CONFLICT_ERROR ErrorType = "CONFLICT"
+	ErrValidation       ErrorType = "VALIDATION_ERROR"
+	ErrNotFound         ErrorType = "NOT_FOUND"
+	ErrUnauthorized     ErrorType = "UNAUTHORIZED"
+	ErrConflict         ErrorType = "CONFLICT"
+	ErrCurrencyMismatch ErrorType = "CURRENCY_MISMATCH"
 )
 
 type DomainError struct {
 	Message string
-	Kind ErrorType
+	Kind    ErrorType
 }
 
 func (e *DomainError) Error() string {
