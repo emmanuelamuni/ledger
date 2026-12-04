@@ -2,7 +2,6 @@ package core
 
 import (
 	"fmt"
-	// "math"
 	"strings"
 )
 
@@ -13,8 +12,9 @@ type Money struct {
 	currency Currency
 }
 
-// Map of supported currencies and their respective decimal places
-// Useful for getting the number of decimal places to render
+const DefaultCurrency = Currency("USD")
+
+// Map of supported currencies and decimals per ISO 4217 standard
 var supportedCurrencies = map[Currency]uint8{
 	"USD": 2,
 	"NGN": 2,
@@ -24,16 +24,34 @@ var supportedCurrencies = map[Currency]uint8{
 	"KWD": 3,
 }
 
-const DefaultCurrency = Currency("USD")
-
-func checkSupported(currency Currency) error {
-	if _, ok := supportedCurrencies[currency]; !ok {
-		return &DomainError{
-			Message: fmt.Sprintf("This currency is not supported: %v", currency),
-			Kind:    ErrValidation,
-		}
+func abs(value int64) (int64, string) {
+	if value < 0 {
+		return -value, "-"
 	}
-	return nil
+	return value, ""
+}
+
+// Check if provided currency exists, otherwise return an error
+func currencyDecimal(currency Currency) (uint8, error) {
+	if v, ok := supportedCurrencies[currency]; ok {
+		return v, nil
+	}
+
+	return 0, &DomainError{
+		Message: fmt.Sprintf("This currency is not supported: %v", currency),
+		Kind:    ErrValidation,
+	}
+}
+
+// Get a currency's minor unit divisor
+func divisor(decimal uint8) int64 {
+	var divisor int64 = 1
+
+	for range decimal {
+		divisor *= 10
+	}
+
+	return divisor
 }
 
 // Normalize input to Currency or reject unsupported currencies
@@ -46,7 +64,7 @@ func ParseCurrency(currency string) (Currency, error) {
 
 	parsedCurrency := Currency(curr)
 
-	if err := checkSupported(parsedCurrency); err != nil {
+	if _, err := currencyDecimal(parsedCurrency); err != nil {
 		return "", err
 	}
 
@@ -55,7 +73,7 @@ func ParseCurrency(currency string) (Currency, error) {
 
 // Construct new money. Reject unsupported currencies
 func NewMoney(amountMinor int64, currency Currency) (Money, error) {
-	if err := checkSupported(currency); err != nil {
+	if _, err := currencyDecimal(currency); err != nil {
 		return Money{}, err
 	}
 
@@ -117,5 +135,19 @@ func (m Money) String() string {
 	currency := m.Currency()
 	amount := m.Amount()
 
-	return fmt.Sprintf("%v %v", currency, amount)
+	decimal, err := currencyDecimal(currency)
+	if err != nil {
+		return fmt.Sprintf("Money with invalid currency: %v", currency)
+	}
+
+	divisorValue := divisor(decimal)
+	absAmount, sign := abs(amount)
+	major := absAmount / divisorValue
+
+	if decimal == 0 {
+		return fmt.Sprintf("%v %v%d", currency, sign, major)
+	}
+
+	minor := absAmount % divisorValue
+	return fmt.Sprintf("%v %v%d.%0*d", currency, sign, major, decimal, minor)
 }
