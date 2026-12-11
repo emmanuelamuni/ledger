@@ -13,6 +13,7 @@ const (
 	ErrUnauthorized     ErrorType = "UNAUTHORIZED"
 	ErrConflict         ErrorType = "CONFLICT"
 	ErrCurrencyMismatch ErrorType = "CURRENCY_MISMATCH"
+	ErrUnbalanced       ErrorType = "UNBALANCED"
 )
 
 func (e ErrorType) Error() string {
