@@ -110,3 +110,7 @@ func (t Transaction) Description() string {
 func (t Transaction) Postings() []Posting {
 	return slices.Clone(t.postings)
 }
+
+func (t Transaction) Currency() Currency {
+	return t.postings[0].Amount().currency
+}
