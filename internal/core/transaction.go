@@ -112,5 +112,8 @@ func (t Transaction) Postings() []Posting {
 }
 
 func (t Transaction) Currency() Currency {
+	if len(t.postings) == 0 {
+		return ""
+	}
 	return t.postings[0].Amount().currency
 }
