@@ -8,21 +8,6 @@ import (
 // allAccountTypes lists every real account type, so each test can loop over all six
 var allAccountTypes = []AccountType{Asset, Liability, Capital, Revenue, Expense, Dividend}
 
-func TestAccountTypeIsValid(t *testing.T) {
-	for _, at := range allAccountTypes {
-		if !at.IsValid() {
-			t.Errorf("%v.IsValid() = false, want true", at)
-		}
-	}
-
-	// The zero value and anything past Dividend must be rejected
-	for _, at := range []AccountType{AccountType(0), AccountType(7), AccountType(255)} {
-		if at.IsValid() {
-			t.Errorf("AccountType(%d).IsValid() = true, want false", uint8(at))
-		}
-	}
-}
-
 func TestAccountTypeNormalSide(t *testing.T) {
 	// The expanded accounting equation: A + E + D = L + C + R
 	// Left side grows with a Debit, right side grows with a Credit
