@@ -19,8 +19,8 @@ func mustLedger(t *testing.T, currency Currency) *Ledger {
 // saleTx builds a balanced 2-line sale in the given currency with the given ID
 func saleTx(t *testing.T, id string, amountMinor int64, currency Currency) Transaction {
 	t.Helper()
-	cash := mustAccount(t, "Assets:Cash", Asset)
-	sales := mustAccount(t, "Revenue:Sales", Revenue)
+	cash := mustAccount(t, "Assets:Cash")
+	sales := mustAccount(t, "Revenue:Sales")
 	amount := mustMoney(t, amountMinor, currency)
 
 	tx, err := NewTransaction(id, testDate, "Sold goods for cash", []Posting{

@@ -22,8 +22,8 @@ var testDate = time.Date(2026, time.December, 14, 0, 0, 0, 0, time.UTC)
 // simpleSale returns two balanced postings: Cash debit 100.00, Sales credit 100.00
 func simpleSale(t *testing.T) []Posting {
 	t.Helper()
-	cash := mustAccount(t, "Assets:Cash", Asset)
-	sales := mustAccount(t, "Revenue:Sales", Revenue)
+	cash := mustAccount(t, "Assets:Cash")
+	sales := mustAccount(t, "Revenue:Sales")
 	amount := mustMoney(t, 10000, "USD")
 	return []Posting{
 		mustPosting(t, cash, Debit, amount),
@@ -55,10 +55,10 @@ func TestNewTransactionTwoPostings(t *testing.T) {
 func TestNewTransactionThreePostings(t *testing.T) {
 	// Salary of 1000.00 split three ways: net pay, tax and pension
 	// Debit side: 1000.00. Credit side: 700.00 + 200.00 + 100.00 = 1000.00
-	salaryExpense := mustAccount(t, "Expenses:Salary", Expense)
-	bank := mustAccount(t, "Assets:Bank", Asset)
-	taxPayable := mustAccount(t, "Liabilities:Tax", Liability)
-	pensionPayable := mustAccount(t, "Liabilities:Pension", Liability)
+	salaryExpense := mustAccount(t, "Expenses:Salary")
+	bank := mustAccount(t, "Assets:Bank")
+	taxPayable := mustAccount(t, "Liabilities:Tax")
+	pensionPayable := mustAccount(t, "Liabilities:Pension")
 
 	postings := []Posting{
 		mustPosting(t, salaryExpense, Debit, mustMoney(t, 100000, "NGN")),
@@ -91,7 +91,7 @@ func TestNewTransactionTrimsInputs(t *testing.T) {
 
 func TestNewTransactionValidationErrors(t *testing.T) {
 	valid := simpleSale(t)
-	cash := mustAccount(t, "Assets:Cash", Asset)
+	cash := mustAccount(t, "Assets:Cash")
 
 	tests := []struct {
 		name        string
@@ -135,8 +135,8 @@ func TestNewTransactionValidationErrors(t *testing.T) {
 }
 
 func TestNewTransactionUnbalanced(t *testing.T) {
-	cash := mustAccount(t, "Assets:Cash", Asset)
-	sales := mustAccount(t, "Revenue:Sales", Revenue)
+	cash := mustAccount(t, "Assets:Cash")
+	sales := mustAccount(t, "Revenue:Sales")
 
 	tests := []struct {
 		name     string
@@ -176,8 +176,8 @@ func TestNewTransactionUnbalanced(t *testing.T) {
 }
 
 func TestNewTransactionMixedCurrencies(t *testing.T) {
-	cash := mustAccount(t, "Assets:Cash", Asset)
-	sales := mustAccount(t, "Revenue:Sales", Revenue)
+	cash := mustAccount(t, "Assets:Cash")
+	sales := mustAccount(t, "Revenue:Sales")
 
 	postings := []Posting{
 		mustPosting(t, cash, Debit, mustMoney(t, 100, "USD")),

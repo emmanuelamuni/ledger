@@ -6,9 +6,9 @@ import (
 )
 
 // mustAccount builds an Account or stops the test immediately
-func mustAccount(t *testing.T, name string, accountType AccountType) Account {
+func mustAccount(t *testing.T, name string) Account {
 	t.Helper()
-	acc, err := NewAccount(name, accountType)
+	acc, err := NewAccount(name)
 	if err != nil {
 		t.Fatalf("NewAccount(%q) returned unexpected error: %v", name, err)
 	}
@@ -16,7 +16,7 @@ func mustAccount(t *testing.T, name string, accountType AccountType) Account {
 }
 
 func TestNewPostingValid(t *testing.T) {
-	cash := mustAccount(t, "Assets:Cash", Asset)
+	cash := mustAccount(t, "Assets:Cash")
 	amount := mustMoney(t, 10000, "USD")
 
 	for _, side := range []Side{Debit, Credit} {
@@ -39,7 +39,7 @@ func TestNewPostingValid(t *testing.T) {
 }
 
 func TestNewPostingInvalid(t *testing.T) {
-	cash := mustAccount(t, "Assets:Cash", Asset)
+	cash := mustAccount(t, "Assets:Cash")
 	positive := mustMoney(t, 10000, "USD")
 
 	tests := []struct {
@@ -70,7 +70,7 @@ func TestNewPostingInvalid(t *testing.T) {
 }
 
 func TestPostingReversed(t *testing.T) {
-	cash := mustAccount(t, "Assets:Cash", Asset)
+	cash := mustAccount(t, "Assets:Cash")
 	amount := mustMoney(t, 2500, "NGN")
 
 	tests := []struct {
