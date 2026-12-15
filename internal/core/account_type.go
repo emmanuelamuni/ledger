@@ -11,12 +11,17 @@ const (
 	Dividend
 )
 
-func (a AccountType) IsValid() bool {
-	return a >= Asset && a <= Dividend
+var validAccountTypes = map[string]AccountType{
+	"Assets":      Asset,
+	"Expenses":    Expense,
+	"Dividends":   Dividend,
+	"Liabilities": Liability,
+	"Capital":     Capital,
+	"Revenue":     Revenue,
 }
 
 // My formular A + E + D  =  L + C + R
-// Left side debit to increase and write side credit to increase
+// Left side debit to increase and right side credit to increase
 // A change in side would give opposite results or decrease
 func (a AccountType) NormalSide() (Side, error) {
 	switch a {
