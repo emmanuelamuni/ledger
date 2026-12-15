@@ -3,6 +3,8 @@ package core
 import (
 	"fmt"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 type Account struct {
@@ -10,7 +12,21 @@ type Account struct {
 	accountType AccountType
 }
 
-func NewAccount(name string, accountType AccountType) (Account, error) {
+// Takes provided account name split at index 0
+// Convert to title case to match predefined account types
+func formatAcctType(acctType string) string {
+	if acctType == "" {
+		return acctType
+	}
+
+	rn, size := utf8.DecodeRuneInString(acctType)
+	upper := string(unicode.ToUpper(rn))
+	lower := strings.ToLower(acctType[size:])
+
+	return upper + lower
+}
+
+func NewAccount(name string) (Account, error) {
 	trimmedName := strings.TrimSpace(name)
 	if trimmedName == "" {
 		return Account{}, &DomainError{
@@ -19,9 +35,24 @@ func NewAccount(name string, accountType AccountType) (Account, error) {
 		}
 	}
 
+	var accountType AccountType
 	splitName := strings.Split(trimmedName, ":")
+
 	for i, v := range splitName {
 		trimmedSlice := strings.TrimSpace(v)
+
+		if i == 0 {
+			trimmedSlice = formatAcctType(trimmedSlice)
+			aT, ok := validAccountTypes[trimmedSlice]
+
+			if !ok {
+				return Account{}, &DomainError{
+					Message: fmt.Sprintf("Account name does not begin with a valid account type. Provided: %v", trimmedSlice),
+					Kind:    ErrValidation,
+				}
+			}
+			accountType = aT
+		}
 
 		if trimmedSlice == "" {
 			return Account{}, &DomainError{
@@ -31,13 +62,6 @@ func NewAccount(name string, accountType AccountType) (Account, error) {
 		}
 
 		splitName[i] = trimmedSlice
-	}
-
-	if !accountType.IsValid() {
-		return Account{}, &DomainError{
-			Message: fmt.Sprintf("Invalid account type provided: %v", accountType),
-			Kind:    ErrValidation,
-		}
 	}
 
 	return Account{
